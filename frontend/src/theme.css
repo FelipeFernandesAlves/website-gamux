@@ -1,12 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Outfit:wght@100..900&display=swap');
 @import 'tailwindcss';
 
+@tailwind utilities;
+
 @theme {
   --color-primary: #A411CD;
   --color-secondary: #f8f0fb;
   --color-background: #110B16;
   --color-hero-from: #684294;
   --color-hero-to: #862AB1;
+
+  --color-border: #292437;
 
   --font-title: "Fredoka", sans-serif;
   --font-text: "Outfit", sans-serif;
@@ -32,4 +36,9 @@ html {
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
   }
+}
+
+.my-custom-editor {
+  --accentBase: #ff5722; /* Changes active/accent colors */
+  --ui-primary: #333333; /* Adjusts primary element colors */
 }

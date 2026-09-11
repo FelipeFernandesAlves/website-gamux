@@ -3,6 +3,7 @@ import { StaticHeaderLayout } from "@shared/layouts";
 import { lazy } from "react";
 
 const GamuxProjectPage = lazy(() => import('./pages/GamuxProjectPage'))
+const CreateGamuxProjectPage = lazy(() => import('./pages/CreateGamuxProjectPage'))
 
 export const gamuxProjectRoutes:RouteObject[] = [ 
   {
@@ -12,7 +13,11 @@ export const gamuxProjectRoutes:RouteObject[] = [
       {
         path: "/project/:projectId/:projectSlug",
         Component: GamuxProjectPage
+      },
+      {
+        path: "/project/create",
+        Component: CreateGamuxProjectPage
       }
     ]
-  }
+  },
 ]

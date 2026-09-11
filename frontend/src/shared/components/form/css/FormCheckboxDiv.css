@@ -1,0 +1,5 @@
+.checkbox-div {
+	&:has(.hidden) {
+		display: none;
+	}
+}

@@ -1,21 +1,31 @@
+import { Input as HeadlessInput } from "@headlessui/react";
 import { cn } from "../../../lib/utils";
 
-interface InputProps {
-    className?: string;
-    placeholder?: string;
-    value?: string;
-    onChange?: (value: string) => void;
-}
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
 
-function Input({ className, placeholder, value, onChange }: InputProps) {
+export const Input = ({ className, ...props }: InputProps) => {
     return (
-        <input
-            className={cn("bg-secondary text-[1.2em] text-background rounded-sm px-4 py-1.5", className)}
-            placeholder={placeholder}
-            value={value}
-            onChange={(e) => onChange && onChange(e.target.value)}
+        <HeadlessInput
+            className={cn("bg-secondary text-[1.0em] text-background rounded-sm px-4 py-1.5", className)}
+            {...props}
         />
     )
 }
 
-export default Input
+export const StrokeInput = ({ className, ...props }: InputProps) => {
+    return (
+        <HeadlessInput
+            className={cn("bg-none border-2 border-border text-[1.0em] text-secondary rounded-sm px-4 py-2 ", className)}
+            {...props}
+        />
+    )
+}
+
+export const ClearInput = ({ className, ...props }: InputProps) => {
+    return (
+        <HeadlessInput
+            className={cn("bg-transparent border-none text-[1.0em] text-secondary rounded-sm px-4 py-2", className)}
+            {...props}
+        />
+    )
+}

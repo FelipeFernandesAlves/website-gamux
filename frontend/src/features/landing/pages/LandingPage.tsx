@@ -15,7 +15,7 @@ function LandingPage() {
     const { events, projects } = useLanding()
     
     return (
-        <div className="flex flex-col">
+        <div className="flex flex-col overflow-hidden">
             {/* Hero */}
             <div className="-bg-linear-120 max-md:-bg-linear-0 from-primary via-hero-from to-hero-to h-svh w-svw overflow-hidden flex flex-col justify-center items-center relative">
                 <div className="flex flex-col justify-center items-center w-full gap-5 z-10 pb-[10em]">
