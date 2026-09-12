@@ -27,7 +27,7 @@ export interface FormOnSubmitReturn {
 
 /**
  * Manages a multi-page form experience by keeping track of the current page,
- * field values, validation errors, conditional field visibility, and submission.
+ * field values, validation errors, conditional field visibility, field processing, and submission.
  *
  * @param formComponents React nodes that contain one or more FormPage components.
  * @param onSubmit Async callback executed when the form is submitted.
@@ -119,11 +119,19 @@ export function useFormComponent(formComponents: React.ReactNode, onSubmit: (for
 	 */
 	const setFieldValue = (name: string, value: any) => {
 		setFormData((prev) => ({ ...prev, [name]: value }))
-				
+		
 		if (errors[name]) {
 			setErrors((prev) => {
 				const newErrors = { ...prev };
 				delete newErrors[name];
+				return newErrors;
+			});
+		}
+
+		if (errors._global) {
+			setErrors((prev) => {
+				const newErrors = { ...prev };
+				delete newErrors._global;
 				return newErrors;
 			});
 		}
@@ -172,8 +180,15 @@ export function useFormComponent(formComponents: React.ReactNode, onSubmit: (for
 
 		setIsValidating(true)
 		if (await validateCurrentPage()) {
-			const submitErrors = await onSubmit(formData)
-			if (!submitErrors || !submitErrors.errors) return
+			let processedFormData = formData
+			if (currentFormPageComponent && currentFormPageComponent.props.formSchema)
+				processedFormData = currentFormPageComponent.props.formSchema.parseProcess(formData)
+
+			const submitErrors = await onSubmit(processedFormData)
+			if (!submitErrors || !submitErrors.errors) {
+				setIsValidating(false)
+				return	
+			}
 
 			if (Object.keys(submitErrors.errors).length > 0) {
 				setErrors(submitErrors.errors)

@@ -13,4 +13,9 @@ public record UserResponseDTO(String username, String name, String email, String
             user.getRole()
         );
     }
+
+	public void setToken(String token) {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'setToken'");
+	}
 }

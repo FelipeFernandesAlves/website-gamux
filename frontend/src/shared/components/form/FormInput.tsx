@@ -43,6 +43,7 @@ export const FormInput: React.FC<FormInputProps> = ({ label, name, description, 
 			<div className="flex flex-col gap-0">
 				<Label htmlFor={props.id} className={cn("text-lg", isRadio ? radioLabelCn : "")}>{label} <RequiredIcon /></Label>
 				<Description className="text-secondary text-sm opacity-75">{description}</Description>
+				{!isRadio ? <FormErrorBox error={error} /> : <></>}
 			</div>
 
 			<StrokeInput
@@ -60,7 +61,6 @@ export const FormInput: React.FC<FormInputProps> = ({ label, name, description, 
 					setFieldValue(name, e.target.value)
 				}}
 				/>
-			{!isRadio ? <FormErrorBox error={error} /> : <></>}
 		</Field>
 	)
 }

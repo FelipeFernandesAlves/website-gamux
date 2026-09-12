@@ -1,6 +1,6 @@
 
 import { useQuery } from "@tanstack/react-query";
-import type GamuxProjectPageData from "../types/GamuxProjectPageData";
+import { type GamuxProjectPageData } from "../types/GamuxProjectPageData";
 import { fetchProjectPageInfo } from "../api/fetchProjectPageInfo";
 
 interface UseGamuxProjectPageInfoReturn {

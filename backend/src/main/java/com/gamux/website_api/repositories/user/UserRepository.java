@@ -17,4 +17,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     public UserDetails findByLogin(String username);
 
     public Optional<User> findByRole(UserRole role);
+
+	public Optional<User> findByEmail(String email);
 }

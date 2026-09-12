@@ -16,8 +16,8 @@ export const FormActionBox: React.FC<FormActionBoxProps> = ({ actionButtonText, 
 
 	return (
 		<div className="flex flex-col gap-2 pt-8">
-			<div className="flex flex-col gap-4">
-				<Button type="button" className={formPage == maxFormPage-1 ? buttonCn : "hidden"} disabled={isValidating} >
+			<div className="flex gap-4 items-center">
+				<Button type="submit" className={formPage == maxFormPage-1 ? buttonCn : "hidden"} disabled={isValidating}  >
 					{isValidating ? "..." : actionButtonText}
 				</Button>
 
@@ -28,13 +28,8 @@ export const FormActionBox: React.FC<FormActionBoxProps> = ({ actionButtonText, 
 				<Button type="button" onClick={onBackButtonClick} className={formPage != 0 ? buttonCn : "hidden"}>
 					Voltar
 				</Button>
+				{ textLink }
 			</div>
-			
-			{ textLink &&
-				<div className="w-full flex items-center justify-center text-[#215462] underline">
-					{textLink}
-				</div>
-			}
 		</div>
 	)
 }

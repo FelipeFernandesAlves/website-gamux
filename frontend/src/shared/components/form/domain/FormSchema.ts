@@ -6,25 +6,23 @@ interface FormValidationResponse {
 }
 
 export class FormSchema {
-	formFields: Record<string, FormField>
+	formFields: FormField[]
 
-	constructor(formFields: Record<string, FormField>) {
+	constructor(formFields: FormField[]) {
 		this.formFields = formFields
 	}
 
 	parseErrors(formData: Record<string, any>): FormValidationResponse {
-		const keys = this.formFields ? Object.keys(this.formFields) : []
 		const validationResponse: FormValidationResponse = { isValid: true, errors: {} }
 
-		if (this.formFields && keys.length > 0) {
-			keys.forEach(async (key) => {
-				const validator = this.formFields[key]
-				if (validator) {
-					const isHidden = validator.getVisibility(formData).includes(key)
-					const errors = validator.validate(formData[key], formData)
+		if (this.formFields) {
+			this.formFields.forEach(async (field) => {
+				if (field) {
+					const isHidden = field.getVisibility(formData).includes(field.name)
+					const errors = field.validate(formData)
 					if (!isHidden && errors.length > 0) {
 						validationResponse.isValid = false
-						validationResponse.errors[key] = errors
+						validationResponse.errors[field.name] = errors
 					}
 				}
 			})
@@ -34,18 +32,16 @@ export class FormSchema {
 	}
 
 	async parseErrorsAsync(formData: Record<string, any>): Promise<FormValidationResponse> {
-		const keys = this.formFields ? Object.keys(this.formFields) : []
 		const validationResponse: FormValidationResponse = { isValid: true, errors: {} }
 
-		if (this.formFields && keys.length > 0) {
-			const validationPromises = keys.map(async (key) => {
-				const validator = this.formFields[key]
-				if (validator) {
-					const isHidden = validator.getVisibility(formData).includes(key)
-					const errors = await validator.validateAsync(formData[key], formData)
+		if (this.formFields) {
+			const validationPromises = this.formFields.map(async (field) => {
+				if (field) {
+					const isHidden = field.getVisibility(formData).includes(field.name)
+					const errors = await field.validateAsync(formData)
 					if (!isHidden && errors.length > 0) {
 						validationResponse.isValid = false
-						validationResponse.errors[key] = errors
+						validationResponse.errors[field.name] = errors
 					}
 				}
 			})		
@@ -58,16 +54,14 @@ export class FormSchema {
 
 	parseVisibility(formData: Record<string, any>): Record<string, boolean> {
 		const visibility: Record<string, boolean> = {}
-		const keys = this.formFields ? Object.keys(this.formFields) : []
 
-		keys.forEach((key) => {
-			visibility[key] = true
+		this.formFields.forEach((field) => {
+			visibility[field.name] = true
 		})
 
-		keys.forEach((key) => {
-			const validator = this.formFields[key]
-			if (validator) {
-				const hiddenFields = validator.getVisibility(formData)
+		this.formFields.forEach((field) => {
+			if (field) {
+				const hiddenFields = field.getVisibility(formData)
 				hiddenFields.forEach((fieldName) => {
 					visibility[fieldName] = false
 				})
@@ -75,5 +69,17 @@ export class FormSchema {
 		})
 
 		return visibility
+	}
+
+	parseProcess(formData: Record<string, any>): Record<string, any> {
+		let processedData: Record<string, any> = formData
+
+		if (this.formFields) {
+			this.formFields.forEach((field) => {
+				processedData = field.process(processedData)
+			})
+		}
+
+		return processedData
 	}
 }

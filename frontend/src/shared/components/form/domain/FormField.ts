@@ -1,40 +1,49 @@
 interface ValidationFunction {
-	callback: (data: any, formData: Record<string, any>) => boolean | Promise<boolean>
+	callback: (formData: Record<string, any>) => boolean | Promise<boolean>
 	errorMessage: string
 	referenceFieldName?: string | undefined
 }
 
 interface VisibilityFunction {
 	callback: (formData: Record<string, any>) => boolean
-	fieldName: string
+}
+
+interface ProcessFunction {
+	callback: (formData: Record<string, any>) => Record<string, any>
 }
 
 export class FormField {
 	private validationFunctions: ValidationFunction[]
 	private visibilityFunctions: VisibilityFunction[]
+	private processFunctions: ProcessFunction[]
+
+	public name: string
 
 	constructor() {
 		this.validationFunctions = []
 		this.visibilityFunctions = []
+		this.processFunctions = []
+		this.name = ""
 	}
 
-	static new() {
-		return new FormField()
+	static new(name: string) {
+		const field = new FormField()
+		field.name = name
+		return field
 	}
 
 	equals(referenceField: string, message: string) {
 		const newValidationFunction: ValidationFunction = {
-			callback: (data: any, formData: Record<string, any>) => data === formData[referenceField],
+			callback: (formData: Record<string, any>) => formData[this.name] === formData[referenceField],
 			errorMessage: message
 		}
 		this.validationFunctions.push(newValidationFunction)
 		return this
 	}
 
-	dependsOn(fieldName: string, referenceField: string, expectedValue: any) {
+	dependsOn(referenceField: string, expectedValue: any) {
 		const newVisibilityFunction: VisibilityFunction = {
-			callback: (formData: Record<string, any>) => formData[referenceField] === expectedValue,
-			fieldName: fieldName
+			callback: (formData: Record<string, any>) => formData[referenceField] === expectedValue
 		}
 		this.visibilityFunctions.push(newVisibilityFunction)
 		return this
@@ -42,7 +51,7 @@ export class FormField {
 
 	required(message: string = "Preencha este campo") {
 		const newValidationFunction: ValidationFunction = {
-			callback: (data: any) => data !== undefined && data !== null && data !== "",
+			callback: (formData: Record<string, any>) => formData[this.name] !== undefined && formData[this.name] !== null && formData[this.name] !== "",
 			errorMessage: message
 		}
 		this.validationFunctions.push(newValidationFunction)
@@ -51,7 +60,7 @@ export class FormField {
 
 	min(value: number, message: string = "O valor deve ser maior ou igual a {0}") {
 		const newValidationFunction: ValidationFunction = {
-			callback: (data: any) => typeof data === "number" && data >= value,
+			callback: (formData: Record<string, any>) => typeof formData[this.name] === "number" && formData[this.name] >= value,
 			errorMessage: message
 		}
 		this.validationFunctions.push(newValidationFunction)
@@ -60,7 +69,7 @@ export class FormField {
 
 	minLength(value: number, message: string = "O campo deve conter no mínimo {0} caracteres"): FormField {
 		const newValidationFunction: ValidationFunction = {
-			callback: (data: any) => typeof data === "string" && data.length >= value,
+			callback: (formData: Record<string, any>) => typeof formData[this.name] === "string" && formData[this.name].length >= value,
 			errorMessage: message
 		}
 		this.validationFunctions.push(newValidationFunction)
@@ -69,7 +78,7 @@ export class FormField {
 
 	max(value: number, message: string = "O valor deve ser menor ou igual a {0}") {
 		const newValidationFunction: ValidationFunction = {
-			callback: (data: any) => typeof data === "number" && data <= value,
+			callback: (formData: Record<string, any>) => typeof formData[this.name] === "number" && formData[this.name] <= value,
 			errorMessage: message
 		}
 		this.validationFunctions.push(newValidationFunction)
@@ -78,7 +87,7 @@ export class FormField {
 
 	maxLength(value: number, message: string = "O campo deve conter no máximo {0} caracteres") {
 		const newValidationFunction: ValidationFunction = {
-			callback: (data: any) => typeof data === "string" && data.length <= value,
+			callback: (formData: Record<string, any>) => typeof formData[this.name] === "string" && formData[this.name].length <= value,
 			errorMessage: message
 		}
 		this.validationFunctions.push(newValidationFunction)
@@ -87,14 +96,14 @@ export class FormField {
 
 	email(message: string = "O campo deve ser um email válido") {
 		const newValidationFunction: ValidationFunction = {
-			callback: (data: any) => typeof data === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data),
+			callback: (formData: Record<string, any>) => typeof formData[this.name] === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData[this.name]),
 			errorMessage: message
 		}
 		this.validationFunctions.push(newValidationFunction)
 		return this
 	}
 
-	refine(callback: (data: any, formData: Record<string, any>) => boolean | Promise<boolean>, message: string) {
+	refine(callback: (formData: Record<string, any>) => boolean | Promise<boolean>, message: string) {
 		const newValidationFunction: ValidationFunction = {
 			callback: callback,
 			errorMessage: message
@@ -103,11 +112,23 @@ export class FormField {
 		return this
 	}
 
-	validate(value: any, formData: Record<string, any>): string[] {
+	ignore() {
+		const newProcessFunction: ProcessFunction = {
+			callback: (formData: Record<string, any>) => {
+				const { [this.name]: _, ...rest } = formData
+				return rest
+			}
+		}
+
+		this.processFunctions.push(newProcessFunction)
+		return this
+	}
+
+	validate(formData: Record<string, any>): string[] {
 		const errors: string[] = []
 
 		for (const validateFunction of this.validationFunctions) {
-			const isValid = validateFunction.callback(value, formData)
+			const isValid = validateFunction.callback(formData)
 			if (!isValid) {
 				errors.push(validateFunction.errorMessage)
 			}
@@ -116,11 +137,11 @@ export class FormField {
 		return errors
 	}
 
-	async validateAsync(value: any, formData: Record<string, any>): Promise<string[]> {
+	async validateAsync(formData: Record<string, any>): Promise<string[]> {
 		const errors: string[] = []
 		
 		for (const validateFunction of this.validationFunctions) {
-			const isValid = await validateFunction.callback(value, formData)
+			const isValid = await validateFunction.callback(formData)
 			if (!isValid) {
 				errors.push(validateFunction.errorMessage)
 			}
@@ -134,9 +155,19 @@ export class FormField {
 		for (const visibilityFunction of this.visibilityFunctions) {
 			const isVisible = visibilityFunction.callback(formData)
 			if (!isVisible) {
-				hiddenFields.push(visibilityFunction.fieldName)
+				hiddenFields.push(this.name)
 			}
 		}
 		return hiddenFields
+	}
+
+	process(formData: Record<string, any>): Record<string, any> {
+		let processedValue = formData
+		for (const processFunction of this.processFunctions) {
+			if (processFunction.callback) {
+				processedValue = processFunction.callback(formData)
+			}
+		}
+		return processedValue
 	}
 }

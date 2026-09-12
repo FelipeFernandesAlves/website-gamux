@@ -15,7 +15,7 @@ export const Input = ({ className, ...props }: InputProps) => {
 export const StrokeInput = ({ className, ...props }: InputProps) => {
     return (
         <HeadlessInput
-            className={cn("bg-none border-2 border-border text-[1.0em] text-secondary rounded-sm px-4 py-2 ", className)}
+            className={cn("bg-none border-2 border-border text-[1.0em] text-secondary rounded-sm px-4 py-2 outline-none", className)}
             {...props}
         />
     )

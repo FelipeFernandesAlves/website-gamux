@@ -37,6 +37,7 @@ export const FormComponent: React.FC<FormComponentProps> = ({ onSubmit, classNam
 					title={title ? title : ""}
 					formPage={formPage}
 					maxFormPage={maxFormPage}
+					errors={errors}
 				/>
 					
 				{currentFormPageComponent}
