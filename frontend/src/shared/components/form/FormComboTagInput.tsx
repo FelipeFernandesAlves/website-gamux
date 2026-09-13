@@ -2,9 +2,9 @@ import { Description, Field } from "@headlessui/react"
 import { Label } from "../Label"
 import { cn } from "@/lib/utils"
 import { ComboTagInput, type ComboTagInputProps, type TagItem } from "../ComboTagInput"
-import { useEffect } from "react"
 import { FormErrorBox } from "./components/FormErrorBox"
 import { useFormContext } from "./hooks/useFormContext"
+import { RequiredIcon } from "./components/RequiredIcon"
 
 interface FormComboTagProps extends Omit<ComboTagInputProps, 'onChange' | 'tags'> {
 	name: string
@@ -17,19 +17,7 @@ export const FormComboTagInput: React.FC<FormComboTagProps> = ({name, label, des
 	const { formData, setFieldValue, errors, fieldVisibility } = useFormContext();
 	const error = errors[name]
 
-	const RequiredIcon: React.FC = () => {
-		if (!props.required) return
-		return (
-			<span className="text-[#C00F0C] font-bold">*</span>
-		)
-	}
-
 	const visibility = fieldVisibility[name] ?? true
-	
-	useEffect(() => {
-		if (!formData[name])
-			setFieldValue(name, [])
-	}, [])
 
 	return (
 		<Field className={cn(visibility ?? "hidden", className, "")}>

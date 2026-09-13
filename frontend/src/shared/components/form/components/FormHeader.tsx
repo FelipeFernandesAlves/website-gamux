@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils"
 import { FormErrorBox } from "./FormErrorBox"
+import { FormPageIcon } from "./FormPageIcon"
 
 
 interface FormHeaderProps {
@@ -10,15 +10,6 @@ interface FormHeaderProps {
 }
 
 export const FormHeader: React.FC<FormHeaderProps> = ({ title, errors, formPage, maxFormPage }) => {
-	const formPageIcon = ( key: any, filled: boolean ) => {
-		return (
-			<div
-				key={key}
-				className={cn("w-4 h-4 rounded-full border-[1.4px] border-[#215462] border-solid transition duration-800 delay-50", filled ? "bg-[#215462]" : "bg-transparent")}
-			/>
-		)
-	}
-
 	if (!title && !(errors?._global)) {
 		return
 	}
@@ -33,7 +24,7 @@ export const FormHeader: React.FC<FormHeaderProps> = ({ title, errors, formPage,
 				<FormErrorBox error={errors._global} />
 				{ (maxFormPage > 1) && [...Array(maxFormPage)].map((_, i) => {
 					return (
-						formPageIcon(i, i <= formPage)
+						<FormPageIcon key={i} filled={i <= formPage} />
 					)
 				})}
 

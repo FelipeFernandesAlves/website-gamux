@@ -1,10 +1,10 @@
-import { useEffect } from "react"
 import { FormErrorBox } from "./components/FormErrorBox"
 import { useFormContext } from "./hooks/useFormContext"
 import { cn } from "@/lib/utils"
 import { Label } from "../Label"
 import { Select, type FormSelectItem } from "../Select"
 import { Description, Field } from "@headlessui/react"
+import { RequiredIcon } from "./components/RequiredIcon"
 
 interface FormSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 	name: string
@@ -18,18 +18,6 @@ export const FormSelect: React.FC<FormSelectProps> = ({ name, label, options, de
 	const { formData, setFieldValue, errors, fieldVisibility } = useFormContext();
 	const error = errors[name]
 	const visibility = fieldVisibility[name] ?? true
-
-	const RequiredIcon: React.FC = () => {
-		if (!props.required) return
-		return (
-			<span className="text-[#C00F0C] font-bold">*</span>
-		)
-	}
-
-	useEffect(() => {
-		if (!formData[name])
-			setFieldValue(name, '')
-	}, [])
 
 	return (
 		<Field className={cn(visibility ? "" : "hidden")}>

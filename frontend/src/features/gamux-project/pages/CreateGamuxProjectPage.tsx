@@ -1,24 +1,22 @@
 import { UserRole } from "@/features/user/types/UserData"
 import { FormComponent, FormInput, FormPage } from "@/shared/components/form"
+import { FormField } from "@/shared/components/form/domain/FormField"
+import { FormSchema } from "@/shared/components/form/domain/FormSchema"
 import { FormComboTagInput } from "@/shared/components/form/FormComboTagInput"
 import { FormDropzoneInput } from "@/shared/components/form/FormDropzoneInput"
 import { FormMultiInput } from "@/shared/components/form/FormMultiInput"
+import { FormRichTextEditor } from "@/shared/components/form/FormRichTextEditor"
 import { FormSelect } from "@/shared/components/form/FormSelect"
 import { FormTagInput } from "@/shared/components/form/FormTagInput"
-import { Label } from "@/shared/components/Label"
 import { ProtectedRoute } from "@/shared/components/ProtectedRoute"
-import RichTextEditor from "@/shared/components/RichText/RichTextEditor"
 import type { FormSelectItem } from "@/shared/components/Select"
 import { H2 } from "@/shared/components/typography/Heading"
-import { useState } from "react"
 
 interface CreateGamuxProjectPageProps {
 
 }
 
 function CreateGamuxProjectPage({ }: CreateGamuxProjectPageProps) {
-	const [_markdown, setMarkdown] = useState("")
-
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
 		if (e.key == "Enter")
 			e.preventDefault();
@@ -62,6 +60,28 @@ function CreateGamuxProjectPage({ }: CreateGamuxProjectPageProps) {
 		});
 	};
 
+	const formSchema: FormSchema = new FormSchema([
+		FormField.new("title")
+			.changeName("name"),
+		FormField.new("description"),
+
+		FormField.new("type"),
+
+		FormField.new("genres", []),
+
+		FormField.new("tags", []),
+
+		FormField.new("status"),
+
+		FormField.new("externalLinks", []),
+
+		FormField.new("teamLeaderUsername"),
+		
+		FormField.new("team", []),
+
+		FormField.new("icon", null),
+	])
+
 	return (
 		<ProtectedRoute sufficientRole={UserRole.STAFF}>
 			<div className="flex flex-col items-center w-full h-min-screen h-fit">
@@ -73,14 +93,11 @@ function CreateGamuxProjectPage({ }: CreateGamuxProjectPageProps) {
 
 					{/* body */}
 					<FormComponent onSubmit={onSubmit} className="p-8" actionButtonText="Criar" onKeyDown={handleKeyDown} >
-						<FormPage>
+						<FormPage formSchema={formSchema}>
 							{/* left section */}
 							<div className="flex flex-col gap-6">
 								<FormInput label="Título" name="title" />
-								<div>
-									<Label>Descrição</Label>
-									<RichTextEditor markdown="" onChange={setMarkdown} />
-								</div>
+								<FormRichTextEditor label="Descrição" name="description" />
 								<FormSelect label="Tipo de Projeto" name="type" options={projectTypes} />
 								<FormTagInput label="Gêneros" name="genres" />
 								
@@ -96,6 +113,13 @@ function CreateGamuxProjectPage({ }: CreateGamuxProjectPageProps) {
 								/>
 
 								<FormComboTagInput
+									label="Líder do Projeto"
+									description="Pessoa responsável pelo projeto."
+									name="teamLeaderUsername"
+									fetchSuggestions={fetchApiUsers}
+								/>
+
+								<FormComboTagInput
 									label="Time do Projeto"
 									description="Pessoas que participaram do projeto."
 									name="team"
@@ -105,6 +129,8 @@ function CreateGamuxProjectPage({ }: CreateGamuxProjectPageProps) {
 								<FormDropzoneInput
 									label="Capa"
 									name="icon"
+									multiple={false}
+									accept="image/*"
 								/>
 							</div>
 

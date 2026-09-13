@@ -16,7 +16,7 @@ import {
 } from '@mdxeditor/editor';
 import '@mdxeditor/editor/style.css';
 
-interface RichTextEditorProps {
+export interface RichTextEditorProps {
 	markdown: string;
   	onChange?: (markdown: string) => void;
 	className?: String

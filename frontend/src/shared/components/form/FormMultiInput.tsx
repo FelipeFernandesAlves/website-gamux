@@ -1,11 +1,11 @@
 import { useFormContext } from "./hooks/useFormContext";
 import { FormErrorBox } from "./components/FormErrorBox";
-import React, { useEffect } from "react";
+import React from "react";
 import { cn } from "@/lib/utils";
 import { Label } from "../Label";
 import { Description, Field } from "@headlessui/react";
 import { MultiInput, type MultiInputProps } from "../MultiInput";
-import type { MultiInputItem } from "../MultiInput/MultiInputField";
+import { RequiredIcon } from "./components/RequiredIcon";
 
 interface FormMultiInputProps extends MultiInputProps {
 	label: string
@@ -17,20 +17,7 @@ export const FormMultiInput: React.FC<FormMultiInputProps> = ({ label, name, des
 	const { formData, setFieldValue, errors, fieldVisibility } = useFormContext();
 	const error = errors[name]
 
-	const RequiredIcon: React.FC = () => {
-		if (!props.required) return
-		return (
-			<span className="text-[#C00F0C] font-bold">*</span>
-		)
-	}
-
 	const visibility = fieldVisibility[name] ?? true
-	
-	useEffect(() => {
-		if (!formData[name]) {
-			setFieldValue(name, new Map<String, MultiInputItem>())
-		}
-	}, [])
 
 	return (
 		<Field className={cn("flex flex-col gap-2", visibility ? "" : "hidden")}>

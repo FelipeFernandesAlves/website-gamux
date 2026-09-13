@@ -1,11 +1,12 @@
 import { useFormContext } from "./hooks/useFormContext";
 import { FormErrorBox } from "./components/FormErrorBox";
-import React, { useEffect } from "react";
+import React from "react";
 import { cn } from "@/lib/utils";
 import type { ClassValue } from "clsx";
 import { Label } from "../Label";
 import { StrokeInput } from "../Input";
 import { Description, Field } from "@headlessui/react";
+import { RequiredIcon } from "./components/RequiredIcon";
 
 interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 	label: string
@@ -17,13 +18,6 @@ export const FormInput: React.FC<FormInputProps> = ({ label, name, description, 
 	const { formData, setFieldValue, setFieldValueCheckbox, errors, fieldVisibility } = useFormContext();
 	const error = errors[name]
 
-	const RequiredIcon: React.FC = () => {
-		if (!props.required) return
-		return (
-			<span className="text-[#C00F0C] font-bold">*</span>
-		)
-	}
-
 	const radioBoxCn: ClassValue = "flex flex-row-reverse justify-end items-center gap-2"
 	const radioLabelCn: ClassValue = "text-sm"
 	const radioCn: ClassValue = "w-4 h-4"
@@ -32,16 +26,11 @@ export const FormInput: React.FC<FormInputProps> = ({ label, name, description, 
 	const isChecked = isRadio && (formData[name] ? formData[name].includes(props.value) : false)
 
 	const visibility = fieldVisibility[name] ?? true
-	
-	useEffect(() => {
-		if (!formData[name])
-			setFieldValue(name, '')
-	}, [])
 
 	return (
 		<Field className={cn(isRadio ? radioBoxCn : "flex flex-col gap-2", visibility ? "" : "hidden")}>
 			<div className="flex flex-col gap-0">
-				<Label htmlFor={props.id} className={cn("text-lg", isRadio ? radioLabelCn : "")}>{label} <RequiredIcon /></Label>
+				<Label htmlFor={props.id} className={cn("text-lg", isRadio ? radioLabelCn : "")}>{label} <RequiredIcon required={props.required} /></Label>
 				<Description className="text-secondary text-sm opacity-75">{description}</Description>
 				{!isRadio ? <FormErrorBox error={error} /> : <></>}
 			</div>

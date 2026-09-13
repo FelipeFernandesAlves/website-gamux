@@ -34,7 +34,7 @@ export const FormComponent: React.FC<FormComponentProps> = ({ onSubmit, classNam
 		<FormContext.Provider value={{ formData, setFieldValue, setFieldValueCheckbox, errors, fieldVisibility }}>
 			<form onSubmit={handleSubmit} className={cn("text-black flex flex-col", className)} {...props}>
 				<FormHeader
-					title={title ? title : ""}
+					title={title || ""}
 					formPage={formPage}
 					maxFormPage={maxFormPage}
 					errors={errors}

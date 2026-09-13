@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { FormPage, type FormPageProps } from "../FormPage";
 import { FormSchema } from "../domain/FormSchema";
+import type { FormField } from "../domain/FormField";
 
 /**
  * Shape of the state and handlers exposed by the form hook.
@@ -25,6 +26,11 @@ export interface FormOnSubmitReturn {
 	errors: Record<string, string>
 }
 
+const getSchemaFields = (schema: FormSchema | undefined): FormField[] => {
+	if (!schema) return [];
+	return schema.formFields;
+};
+
 /**
  * Manages a multi-page form experience by keeping track of the current page,
  * field values, validation errors, conditional field visibility, field processing, and submission.
@@ -34,18 +40,29 @@ export interface FormOnSubmitReturn {
  * @returns State and handlers used by a form UI to render and control the flow.
  */
 export function useFormComponent(formComponents: React.ReactNode, onSubmit: (formData: Record<string, any>) => Promise<FormOnSubmitReturn> | void): UseFormComponentReturn {
+	const formComponentsArray = React.Children.toArray(formComponents) as React.ReactElement<FormPageProps>[]
+	const formPageComponents = formComponentsArray.filter((component) => {
+		return React.isValidElement(component) && component.type == FormPage
+	})
+	
+	const initialFormData: Record<string, any> = {}
+	formPageComponents.forEach((component) => {
+		if (component.props.formSchema) {
+			const fields = getSchemaFields(component.props.formSchema)
+			fields.forEach((field) => {
+				initialFormData[field.name] = field.initialValue
+			})
+		}
+	})
+
 	const [formPage, setFormPage] = useState(0)
-	const [formData, setFormData] = useState<Record<string, any>>({})
+	const [formData, setFormData] = useState<Record<string, any>>(initialFormData)
 	const [errors, setErrors] = useState<Record<string, string>>({})
 	const [fieldVisibility, setFieldVisibility] = useState<Record<string, boolean>>({})
 
 	const [isValidating, setIsValidating] = useState(false)
 	const [isLoading, _setIsLoading] = useState(false)
-
-	const formComponentsArray = React.Children.toArray(formComponents) as React.ReactElement<FormPageProps>[]
-	const formPageComponents = formComponentsArray.filter((component) => {
-		return React.isValidElement(component) && component.type == FormPage
-	})
+	
 	const currentFormPageComponent = formPageComponents[formPage]
 	const count = formPageComponents.length
 
@@ -164,11 +181,6 @@ export function useFormComponent(formComponents: React.ReactNode, onSubmit: (for
 		}
 	}
 
-	const getSchemaFields = (schema: FormSchema | undefined): string[] => {
-		if (!schema) return [];
-		return Object.keys(schema.formFields);
-	};
-
 	/**
 	 * Submits the current form data after validating the active page.
 	 *
@@ -194,7 +206,7 @@ export function useFormComponent(formComponents: React.ReactNode, onSubmit: (for
 				setErrors(submitErrors.errors)
 				for (let i = 0; i < formPageComponents.length; i++) {
 					const fields = getSchemaFields(formPageComponents[i].props.formSchema)
-					if (fields.some((field: string) => submitErrors.errors[field])) {
+					if (fields.some((field: FormField) => submitErrors.errors[field.name])) {
 						setFormPage(i)
 						break
 					}

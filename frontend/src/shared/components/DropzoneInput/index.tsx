@@ -114,7 +114,7 @@ export const DropzoneInput: React.FC<DropzoneInputProps> = ({
 						<span className="font-semibold text-primary">Clique para enviar</span> ou arraste e solte
 					</p>
 					<p className="text-xs text-secondary">
-						{accept ? `Arquivos aceitos: ${accept}` : "Qualquer tipo de arquivo"} (Max: {maxSizeMB}MB)
+						(Max: {maxSizeMB}MB)
 					</p>
 				</div>
 

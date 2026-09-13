@@ -18,6 +18,7 @@ export class FormField {
 	private processFunctions: ProcessFunction[]
 
 	public name: string
+	public initialValue: any
 
 	constructor() {
 		this.validationFunctions = []
@@ -26,9 +27,10 @@ export class FormField {
 		this.name = ""
 	}
 
-	static new(name: string) {
+	static new(name: string, initialValue: any = ''): FormField {
 		const field = new FormField()
 		field.name = name
+		field.initialValue = initialValue
 		return field
 	}
 
@@ -117,6 +119,18 @@ export class FormField {
 			callback: (formData: Record<string, any>) => {
 				const { [this.name]: _, ...rest } = formData
 				return rest
+			}
+		}
+
+		this.processFunctions.push(newProcessFunction)
+		return this
+	}
+
+	changeName(newName: string) {
+		const newProcessFunction: ProcessFunction = {
+			callback: (formData: Record<string, any>) => {
+				const { [this.name]: value, ...rest } = formData
+				return { ...rest, [newName]: value }
 			}
 		}
 

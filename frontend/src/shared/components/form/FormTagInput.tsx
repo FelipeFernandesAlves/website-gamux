@@ -4,6 +4,7 @@ import { useFormContext } from "./hooks/useFormContext";
 import { cn } from "@/lib/utils";
 import { FormErrorBox } from "./components/FormErrorBox";
 import { Label } from "../Label";
+import { RequiredIcon } from "./components/RequiredIcon";
 
 interface FormTagInputProps extends TagInputProps {
 	name: string
@@ -16,13 +17,6 @@ interface FormTagInputProps extends TagInputProps {
 export const FormTagInput: React.FC<FormTagInputProps> = ({name, label, description, value, className, ...props}) => {
 	const { formData, setFieldValue, errors, fieldVisibility } = useFormContext();
 	const error = errors[name]
-
-	const RequiredIcon: React.FC = () => {
-		if (!props.required) return
-		return (
-			<span className="text-[#C00F0C] font-bold">*</span>
-		)
-	}
 
 	return (
 		<Field className={cn(fieldVisibility ?? "hidden", className, "flex flex-col gap-1")}>
