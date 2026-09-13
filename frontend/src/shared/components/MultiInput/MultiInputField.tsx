@@ -21,7 +21,7 @@ export const MultiInputField: React.FC<MultiInputFieldProps> = ({item, keyPlaceh
 			<StrokeInput
 				{...props}
 				className="outline-none w-[20%]"
-				value={item.key}
+				value={item.key ?? ''}
 				onChange={(e) => { 
 					item.key = e.target.value
 					if (onChange) onChange(e)
@@ -33,7 +33,7 @@ export const MultiInputField: React.FC<MultiInputFieldProps> = ({item, keyPlaceh
 				<ClearInput
 					{...props}
 					className="outline-none w-full"
-					value={item.value}
+					value={item.value ?? ''}
 					onChange={(e) => {
 						item.value = e.target.value
 						if (onChange) onChange(e)

@@ -7,97 +7,70 @@ import { useCookieManager } from "@/shared/hooks/useCookieManager"
 import type { CookieOptions } from "react-router-dom"
 import api from "@/shared/services/api"
 
+const COOKIE_OPTIONS: CookieOptions = {
+    path: "/",
+    sameSite: "strict",
+    expires: new Date(Date.now() + 604800000), // 7 Dias
+    maxAge: 604800,
+}
+
 export const AuthProvider = ({ children }: { children: ReactElement }) => {
-	const [ accessToken, setAccessToken ] = useState<string | null>(null)
-	const [ user, setUser ] = useState<UserData | null>(null)
-	const { cookies, setCookies, removeCookies } = useCookieManager()
+    const [accessToken, setAccessToken] = useState<string | null>(null)
+    const [user, setUser] = useState<UserData | null>(null)
+    const { cookies, setCookies, removeCookies } = useCookieManager()
 
-	const handleCookies = () => {
-		const options: CookieOptions = {
-			path: "/",
-			sameSite: "strict",
-		 	expires: new Date(Date.now() + 604800000), // 7 Days from now
-			maxAge: 604800,
-		}
+    const logout = () => {
+        setAccessToken(null)
+        setUser(null)
+        delete api.defaults.headers.common["Authorization"]
+        removeCookies("token", { path: "/" })
+        removeCookies("user", { path: "/" })
+    }
 
-		if (accessToken) {
-			setCookies("token", accessToken, options)
-		} else {
-			removeCookies("token", options)
-		}
+    const login = (newToken: string) => {
+        setAccessToken(newToken)
+        setCookies("token", newToken, COOKIE_OPTIONS)
+    }
 
-		if (user) {
-			setCookies("user", user, options)
-		} else {
-			removeCookies("user", options)
-		}
-	}
+    useEffect(() => {
+        if (cookies.token) {
+            setAccessToken(cookies.token)
+        }
+    }, [])
 
-	const login = (newToken: string) => {
-		setAccessToken(newToken);
-	};
+    useEffect(() => {
+        if (accessToken) {
+            api.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`
+        } else {
+            delete api.defaults.headers.common["Authorization"]
+        }
+    }, [accessToken])
 
-	const logout = () => {
-		setAccessToken(null);
-		setUser(null)
+    useEffect(() => {
+        if (!accessToken) return
 
-		api.interceptors.request.use(
-			function (config) {
-				config.headers.Authorization = ""
-				return config
-			}
-		)
-		
-		handleCookies()
-	};
+        const fetchUser = async () => {
+            const res = await getUserByToken({ token: accessToken })
+            
+            if (isApiError(res)) {
+                logout()
+                return  
+            } 
+            
+            if (typeof res.role === 'string') {
+                res.role = UserRole[res.role as keyof typeof UserRole]
+            }
 
-	useEffect(() => {
-		const token = cookies.token
-		if (!token) {
-			logout()
-			return
-		} 
-		setAccessToken(token)
-	}, [])
+            setUser(res)
+            setCookies("user", res, COOKIE_OPTIONS)
+        }
 
-	useEffect(() => {
-		if (!accessToken) {
-			return
-		}
+        fetchUser()
+    }, [accessToken])
 
-		const fetchUser = async () => {
-			if (!accessToken) {
-				return
-			}
-
-			const res = await getUserByToken({ 'token': accessToken })
-			
-			if (isApiError(res)) {
-				logout()
-				return	
-			} 
-			
-			if (typeof res.role === 'string')
-				res.role = UserRole[res.role]
-
-			setUser(res)
-			api.interceptors.request.use(
-				function (config) {
-					config.headers.Authorization = `Bearer ${accessToken}`;
-				    return config;
-				},
-				function (error) {
-					return Promise.reject(error)
-				}
-			)
-			handleCookies()
-		}
-		fetchUser()
-	}, [accessToken])
-
-	return (
-		<AuthContext.Provider value={{ accessToken, user, login, logout, isAuthenticated: !!accessToken }}>
-			{children}
-		</AuthContext.Provider>
-	)
+    return (
+        <AuthContext.Provider value={{ accessToken, user, login, logout, isAuthenticated: !!accessToken }}>
+            {children}
+        </AuthContext.Provider>
+    )
 }

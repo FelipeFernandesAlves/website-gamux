@@ -1,3 +1,4 @@
+import { UserRole } from "@/features/user/types/UserData"
 import { FormComponent, FormInput, FormPage } from "@/shared/components/form"
 import { FormComboTagInput } from "@/shared/components/form/FormComboTagInput"
 import { FormDropzoneInput } from "@/shared/components/form/FormDropzoneInput"
@@ -5,6 +6,7 @@ import { FormMultiInput } from "@/shared/components/form/FormMultiInput"
 import { FormSelect } from "@/shared/components/form/FormSelect"
 import { FormTagInput } from "@/shared/components/form/FormTagInput"
 import { Label } from "@/shared/components/Label"
+import { ProtectedRoute } from "@/shared/components/ProtectedRoute"
 import RichTextEditor from "@/shared/components/RichText/RichTextEditor"
 import type { FormSelectItem } from "@/shared/components/Select"
 import { H2 } from "@/shared/components/typography/Heading"
@@ -61,7 +63,7 @@ function CreateGamuxProjectPage({ }: CreateGamuxProjectPageProps) {
 	};
 
 	return (
-		<>
+		<ProtectedRoute sufficientRole={UserRole.STAFF}>
 			<div className="flex flex-col items-center w-full h-min-screen h-fit">
 				<div className="w-[80%] h-full border-4 border-border">
 					{/* Header */}
@@ -114,7 +116,7 @@ function CreateGamuxProjectPage({ }: CreateGamuxProjectPageProps) {
 					</FormComponent>
 				</div>
 			</div>
-		</>
+		</ProtectedRoute>
 	)
 }
 

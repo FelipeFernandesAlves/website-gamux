@@ -85,7 +85,7 @@ export const ComboTagInput: React.FC<ComboTagInputProps> = ({ tags, onChange, fe
 					<ComboboxInput
 						className="flex-1 min-w-30 bg-transparent outline-none placeholder:text-gray-400"
 						placeholder={tags && tags.length === 0 ? placeholder : ""}
-						value={query}
+						value={query ?? ''}
 						onChange={(e) => setQuery(e.target.value)}
 						displayValue={() => ""}
 						{...props}
@@ -110,7 +110,7 @@ export const ComboTagInput: React.FC<ComboTagInputProps> = ({ tags, onChange, fe
 						suggestions.map((tag) => (
 							<ComboboxOption
 								key={tag.id}
-								value={tag}
+								value={tag ?? ''}
 								className="relative cursor-pointer select-none py-2 pl-10 pr-4 data-focus:bg-primary/50 data transition-colors"
 							>
 								{({ selected }) => (
