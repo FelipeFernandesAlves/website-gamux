@@ -1,10 +1,5 @@
-import { Description, Field } from "@headlessui/react";
 import { DropzoneInput, type DropzoneInputProps } from "../DropzoneInput";
-import { useFormContext } from "./hooks/useFormContext";
-import { cn } from "@/lib/utils";
-import { Label } from "../Label";
-import { FormErrorBox } from "./components/FormErrorBox";
-import { RequiredIcon } from "./components/RequiredIcon";
+import { FormFieldWrapper } from "./FormFieldWrapper";
 
 interface FormDropzoneInputProps extends Omit<DropzoneInputProps, 'files' | 'onChange'> {
 	label: string
@@ -15,23 +10,30 @@ interface FormDropzoneInputProps extends Omit<DropzoneInputProps, 'files' | 'onC
 }
 
 export const FormDropzoneInput: React.FC<FormDropzoneInputProps> = ({label, name, description, className, ...props}) => {
-	const { formData, setFieldValue, errors, fieldVisibility } = useFormContext();
-	const error = errors[name]
-
 	return (
-		<Field className={cn(fieldVisibility ?? "hidden", className, "flex flex-col gap-1")}>
-			<Label htmlFor={props.id}>{label} <RequiredIcon /></Label>
-			<Description className="text-secondary text-sm opacity-75">{description}</Description>
+		<FormFieldWrapper label={label} name={name} description={description} {...props}>
+			{({ value, onChange }) => (
+				<DropzoneInput
+					{...props}
+					files={value}
+					onChange={onChange}
+				/>
+			)}
+		</FormFieldWrapper>
 
-			<DropzoneInput
-				files={formData[name]}
-				onChange={(e) => {
-					setFieldValue(name, e)
-				}}
-				{...props}
-			/>
+		// <Field className={cn(fieldVisibility ?? "hidden", className, "flex flex-col gap-1")}>
+		// 	<Label htmlFor={props.id}>{label} <RequiredIcon /></Label>
+		// 	<Description className="text-secondary text-sm opacity-75">{description}</Description>
 
-			<FormErrorBox error={error} />
-		</Field>
+		// 	<DropzoneInput
+		// 		files={formData[name]}
+		// 		onChange={(e) => {
+		// 			setFieldValue(name, e)
+		// 		}}
+		// 		{...props}
+		// 	/>
+
+		// 	<FormErrorBox error={error} />
+		// </Field>
 	)
 }

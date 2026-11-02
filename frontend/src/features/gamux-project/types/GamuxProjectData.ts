@@ -5,7 +5,7 @@ export interface GamuxProjectData {
     name: string
     slug: string
     desc: string
-    logo: string
+    logo?: string
     tags: string[]
     genres: string[]
     status: string

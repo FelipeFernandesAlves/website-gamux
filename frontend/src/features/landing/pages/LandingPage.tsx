@@ -64,9 +64,9 @@ function LandingPage() {
                     <LandingSection title="Projetos" icon={CodeBracketIcon} description="Projetos desenvolvidos pelos membros da Gamux">
                         <div className="flex flex-row gap-3 overflow-x-auto whitespace-nowrap px-1 py-3">
                             {
-                                projects.map((project, i) => {
+                                projects.map((project) => {
                                     return (
-                                        <ProjectCard project={project} key={i*2} />
+                                        <ProjectCard project={project} key={project.slug} />
                                     )
                                 })
                             }

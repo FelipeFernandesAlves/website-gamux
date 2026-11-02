@@ -1,11 +1,11 @@
+import type { GamuxProjectCommentData } from "@/features/gamux-project/types/GamuxProjectCommentData";
 import { formatStringName } from "@/lib/utils";
 import { BlankButton } from "@/shared/components/Button";
 import Paragraph from "@/shared/components/typography/Paragraph";
-import type { GamuxProjectComment } from "@shared/classes/gamux-project/GamuxProjectComment";
 import { H3 } from "@shared/components/typography/Heading";
 
 interface CommentCardProps {
-    comment: GamuxProjectComment
+    comment: GamuxProjectCommentData
 }
 
 function CommentCard({ comment }: CommentCardProps) {

@@ -26,7 +26,7 @@ export function WhiteStrokeButton({ children="", className="", onClick = undefin
 
 export function BlankButton({ children="", className="", onClick = undefined, ...props }: ButtonProps) {
     return(
-        <Button onClick={onClick} className={cn("bg-none", className)} {...props}>
+        <Button onClick={onClick} className={cn("bg-transparent", className)} {...props}>
             {children}
         </Button>
     )

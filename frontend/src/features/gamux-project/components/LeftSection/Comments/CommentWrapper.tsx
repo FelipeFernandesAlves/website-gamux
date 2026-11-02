@@ -1,5 +1,5 @@
 import Button from "@shared/components/Button";
-import Input from "@shared/components/Input";
+import { Input } from "@shared/components/Input";
 import { H3 } from "@shared/components/typography/Heading";
 import { getCommentWrapperData } from "./CommentWrapper.viewModel";
 import CommentCard from "./CommentCard";

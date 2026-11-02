@@ -138,6 +138,17 @@ export class FormField {
 		return this
 	}
 
+	select() {
+		const newProcessFunction: ProcessFunction = {
+			callback: (formData: Record<string, any>) => {
+				const value = formData[this.name]
+				return { ...formData, [this.name]: value?.value ?? value }
+			}
+		}
+		this.processFunctions.push(newProcessFunction)
+		return this
+	}
+
 	validate(formData: Record<string, any>): string[] {
 		const errors: string[] = []
 

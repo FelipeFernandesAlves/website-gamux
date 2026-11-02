@@ -74,6 +74,7 @@ export const ComboTagInput: React.FC<ComboTagInputProps> = ({ tags, onChange, fe
 					{/* Tags Selecionadas */}
 					{tags && tags.map((tag) => (
 						<Tag 
+							key={tag.id}
 							label={tag.name}
 							onRemove={() => {
 								removeTag(tag.id);

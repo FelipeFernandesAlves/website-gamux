@@ -16,7 +16,7 @@ function GameProjectCard({ project }: ProjectPreviewProps) {
     }
 
     return(
-        <Card imgSrc={`${imgUrl}/${project.logo}`} imgAlt={`logo-${project.name}`} tags={project.tags} url={`project/${project.id}/${project.slug}`}>
+        <Card imgSrc={project.logo && `${imgUrl}/${project.logo}`} imgAlt={`logo-${project.name}`} tags={project.tags} url={`project/${project.id}/${project.slug}`}>
             <div className="w-full flex flex-row justify-between items-center p-3">
                 <div className="w-full flex flex-col">
                     <H4>{project.name}</H4>

@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.annotation.Nullable;
+
 public record GamuxProjectRequestDTO(
     String name, 
     String description,
@@ -13,7 +15,7 @@ public record GamuxProjectRequestDTO(
     String type,
     String teamLeaderUsername,
     List<String> teamMembersUsernames,
-    MultipartFile logo
+    @Nullable MultipartFile logo
 ) {
     
 }

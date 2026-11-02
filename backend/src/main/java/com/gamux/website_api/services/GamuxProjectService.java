@@ -43,9 +43,11 @@ public class GamuxProjectService {
         project.setSlug(slugifyService.toSlug(data.name()));
         GamuxProject savedProject = gamuxProjectRepository.saveAndFlush(project);
 
-        String logoUrl = imageService.uploadImage(data.logo());
-        savedProject.setLogo(logoUrl);
-        gamuxProjectRepository.save(savedProject);
+        if (data.logo() != null) {
+            String logoUrl = imageService.uploadImage(data.logo());
+            savedProject.setLogo(logoUrl);
+            gamuxProjectRepository.save(savedProject);
+        }
 
         GamuxProjectPageInfo pageInfo = new GamuxProjectPageInfo();
         pageInfo.setProject(savedProject);

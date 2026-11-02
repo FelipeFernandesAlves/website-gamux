@@ -1,8 +1,8 @@
 import { H3, H4 } from "@shared/components/typography/Heading"
 
 export function ExternalLinks({ external_links }: { external_links: Record<string, string> }) {
-    if (!external_links) {
-        return
+    if (!external_links || Object.keys(external_links).length === 0) {
+        return null
     }
 
     return(
